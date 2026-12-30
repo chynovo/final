@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2eb">
+  <meta name="description" content="A private EPUB and Word reader with contextual lookup and multilingual vocabulary memory.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LexiShelf">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="styles.css">
+  <title>LexiShelf · 阅读与词汇</title>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <button class="brand" id="brandHome" aria-label="返回书架"><span class="brand-mark">L</span><span><strong>LexiShelf</strong><small>READ · NOTICE · REMEMBER · v7</small></span></button>
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-item active" data-view="library">书架</button>
+        <button class="nav-item" data-view="vocabulary">词本</button>
+        <button class="nav-item" data-view="notes">摘录与笔记</button>
+      </nav>
+      <div class="top-actions"><button class="icon-button" id="settingsButton" title="设置" aria-label="设置">⚙</button><button class="primary-button" id="importButton">＋ 导入书籍</button><input id="bookInput" type="file" accept=".epub,.docx,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></div>
+    </header>
+
+    <main id="mainContent" class="main-content">
+      <section id="libraryView" class="view active">
+        <div class="hero-row"><div><p id="appStatus" class="muted"></p><p class="eyebrow">YOUR READING SPACE</p><h1>把阅读留下来。</h1><p class="subhead">查过的词会记住，读到的位置也会记住。</p></div><div class="hero-stat"><span id="bookCount">0</span><small>本书在书架</small></div></div>
+        <div class="import-strip" id="dropZone"><div class="import-symbol">＋</div><div><strong>导入 EPUB 或 Word 文档</strong><p>支持 .epub 与 .docx。文件解析后保存在此设备的浏览器中。</p></div><button class="secondary-button" id="dropImportButton">选择文件</button></div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR LIBRARY</p><h2>最近阅读</h2></div><span id="libraryCaption" class="muted">还没有书籍</span></div>
+        <div id="bookGrid" class="book-grid"></div>
+        <div id="emptyLibrary" class="empty-state"><div class="empty-book">▤</div><h3>书架还是空的</h3><p>导入一本 EPUB 或 DOCX，从你真正想读的内容开始。</p><button class="primary-button" id="emptyImportButton">导入第一本书</button></div>
+      </section>
+
+      <section id="vocabularyView" class="view">
+        <div class="page-heading"><div><p class="eyebrow">PERSONAL VOCABULARY</p><h1>词汇本</h1><p class="subhead">不同语言分别收录。读过的上下文会跟着词条保存。</p></div><div class="heading-actions"><button class="secondary-button" id="exportButton">导出备份</button><button class="secondary-button" id="dictionaryImportButton">导入词典</button><input id="dictionaryInput" type="file" accept=".txt,.tsv,.csv,.json,.jsonl" hidden></div></div>
+        <div class="vocab-toolbar"><div id="languageFilters" class="filter-row"></div><input id="vocabSearch" class="search-input" type="search" placeholder="搜索单词或释义"></div>
+        <button id="reviewButton" class="secondary-button">复习单词</button> <button id="csvButton" class="secondary-button">导出单词表</button> <button id="wordRadio" class="primary-button">▶ Word Radio</button>
+        <div class="vocab-summary" id="vocabSummary"></div>
+        <div id="vocabList" class="vocab-list"></div>
+        <div id="emptyVocab" class="empty-state compact"><div class="empty-book">Aa</div><h3>词本还没有内容</h3><p>阅读时点选单词查义，或手动加入生词本。重复查过的词会自动进入学习列表。</p></div>
+      </section>
+
+      <section id="notesView" class="view">
+        <div class="page-heading"><div><p class="eyebrow">READING ANNOTATIONS</p><h1>摘录与笔记</h1><p class="subhead">你在书中标记的句子与笔记集中保存在这里。</p></div></div>
+        <div id="notesList" class="notes-list"></div>
+        <div id="emptyNotes" class="empty-state compact"><div class="empty-book">✎</div><h3>还没有摘录</h3><p>在阅读页选中一段文字，即可添加高亮或笔记。</p></div>
+      </section>
+
+      <section id="readerView" class="view reader-view">
+        <div class="reader-toolbar">
+          <button id="backToLibrary" class="toolbar-button">← 书架</button>
+          <div class="reader-title-wrap"><strong id="readerBookTitle">正在阅读</strong><small id="readerBookMeta"></small></div><select id="readerLanguage" class="reader-language-select" aria-label="设置本书语言"><option value="en">EN</option><option value="it">IT</option><option value="la">LA</option><option value="zh">中文</option><option value="ja">JA</option><option value="fr">FR</option><option value="de">DE</option><option value="es">ES</option><option value="pt">PT</option><option value="ru">RU</option><option value="ko">KO</option></select>
+          <div class="reader-controls"><button id="fontDown" class="toolbar-button" aria-label="缩小字号">A−</button><button id="fontUp" class="toolbar-button" aria-label="放大字号">A＋</button><button id="themeToggle" class="toolbar-button" aria-label="切换主题">◐</button><button id="tocButton" class="toolbar-button">目录</button><button id="readAloud" class="toolbar-button">朗读</button></div>
+        </div>
+        <div class="reader-layout">
+          <aside id="tocPanel" class="toc-panel"><div class="toc-head"><strong>目录</strong><button id="closeToc" class="plain-button">×</button></div><div id="tocList"></div></aside>
+          <article class="reader-paper" id="readerPaper">
+            <div class="chapter-meta"><span id="chapterCounter">CHAPTER 1</span><span id="readProgress">0%</span></div>
+            <h1 id="chapterTitle" class="chapter-title"></h1>
+            <div id="chapterContent" class="chapter-content" aria-live="off"></div>
+            <div class="chapter-navigation"><button id="prevChapter" class="secondary-button">← 上一章</button><button id="nextChapter" class="primary-button">下一章 →</button></div>
+          </article>
+        </div>
+        <div id="lookupCard" class="lookup-card" hidden>
+          <div class="lookup-card-head"><div><div class="lookup-word-line"><strong id="lookupWord"></strong><span id="lookupLang" class="language-tag"></span></div><div id="lookupPhonetic" class="phonetic"></div></div><button id="closeLookup" class="plain-button close-lookup" aria-label="关闭释义">×</button></div>
+          <div id="lookupMeaning" class="lookup-meaning">正在查询…</div>
+          <div id="lookupContext" class="lookup-context"></div>
+          <div class="lookup-actions" id="lookupActions"><button id="saveWordButton" class="primary-button">＋ 加入学习</button><button id="knownWordButton" class="secondary-button">标记为认识</button><button id="lookupAgainButton" class="plain-button">重新查询</button><button id="removeWordButton" class="plain-button">取消翻译和标记</button><label>翻译来源 <select id="sourceSelect"><option value="auto">自动</option><option value="local">本机词典</option><option value="api">免费 API</option><option value="ai">AI</option></select></label><button id="speakWordButton" class="secondary-button">▶ 发音</button><button id="sentenceButton" class="secondary-button">翻译整句</button><button id="unhighlightButton" class="secondary-button" hidden>取消高亮</button></div>
+          <div id="lookupStatus" class="lookup-status"></div>
+        </div>
+        <div id="selectionToolbar" class="selection-toolbar" hidden><span id="selectionPreview"></span><button id="translateSelection">翻译</button><button id="highlightSelection">高亮</button><button id="noteSelection">写笔记</button><button id="unhighlightSelection" hidden>取消高亮</button></div>
+      </section>
+    </main>
+
+    <dialog id="settingsDialog" class="modal-dialog">
+      <form method="dialog" class="modal-card" id="settingsForm">
+        <div class="modal-heading"><div><p class="eyebrow">PREFERENCES</p><h2>阅读设置</h2></div><button class="plain-button modal-close" value="cancel" aria-label="关闭">×</button></div>
+        <label class="field-label">释义目标语言<select id="targetLanguage"><option value="zh-TW">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option></select></label>
+        <label class="field-label">默认书籍语言<select id="defaultLanguage"><option value="auto">自动识别</option><option value="en">English</option><option value="it">Italiano</option><option value="la">Latina</option><option value="zh">中文</option><option value="ja">日本語</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="pt">Português</option><option value="ru">Русский</option><option value="ko">한국어</option></select></label>
+        <div class="settings-divider"></div>
+        <div class="settings-section-title">可选 AI 释义接口</div>
+        <p class="settings-help">可填写 OpenAI-compatible 服务的接口地址与模型。它不连接 ChatGPT 订阅；服务商可能收费。API Key 只保存在当前页面内存中，刷新后需要重新输入。</p>
+        <label class="field-label">API Base URL<input id="aiBaseUrl" type="url" placeholder="https://your-provider.example/v1"></label>
+        <label class="field-label">模型名称<input id="aiModel" type="text" placeholder="model-name"></label>
+        <label class="field-label">API Key（仅本次打开有效）<input id="aiApiKey" type="password" autocomplete="off" placeholder="留空则使用免费词典与翻译"></label>
+        <div class="settings-divider"></div>
+        <div class="settings-section-title">数据与备份</div>
+        <p class="settings-help">书籍、进度和词本保存在当前浏览器。建议定期导出备份；清除 Safari 网站数据或移除网页应用可能会删除本地数据。</p>
+        <div class="modal-actions modal-actions-wrap"><button type="button" class="secondary-button" id="backupFromSettings">导出完整备份</button><button type="button" class="secondary-button" id="restoreBackupButton">导入备份</button><input id="backupInput" type="file" accept=".json,application/json" hidden><button type="submit" class="primary-button" id="saveSettings">保存设置</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="noteDialog" class="modal-dialog">
+      <form method="dialog" class="modal-card" id="noteForm">
+        <div class="modal-heading"><div><p class="eyebrow">ANNOTATION</p><h2 id="noteDialogTitle">添加摘录</h2></div><button class="plain-button modal-close" value="cancel">×</button></div>
+        <blockquote id="selectedQuote" class="selected-quote"></blockquote>
+        <label class="field-label">笔记（可留空）<textarea id="noteText" rows="4" placeholder="写下这段文字让你想到的内容…"></textarea></label>
+        <div class="modal-actions"><button type="submit" class="primary-button">保存摘录</button></div>
+      </form>
+    </dialog>
+
+    <div id="player" class="player" hidden><div id="playerText"></div><button id="playerPrev">上一个</button><button id="playerToggle">暂停</button><button id="playerNext">下一个</button><select id="playerRate" aria-label="语速"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.3">1.3×</option></select><button id="playerStop">停止</button></div>
+    <dialog id="reviewDialog" class="modal-dialog"><div class="modal-card"><h2 id="reviewWord"></h2><p id="reviewAnswer" style="white-space:pre-wrap" hidden></p><div class="modal-actions"><button id="reviewClose" class="plain-button">结束</button><button id="reviewReveal" class="secondary-button">看释义</button><button id="reviewAgain" class="secondary-button">还不熟</button><button id="reviewKnown" class="primary-button">认识了</button></div></div></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="app.js"></script>
+  <script src="speech.js"></script>
+  <script src="extra.js"></script>
+</body>
+</html>

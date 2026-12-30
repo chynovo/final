@@ -1,0 +1,12 @@
+{
+  "name": "LexiShelf 阅读与词汇",
+  "short_name": "LexiShelf",
+  "description": "本地优先的 EPUB 与 Word 阅读器，带上下文查词和多语言词本",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f2eb",
+  "theme_color": "#f5f2eb",
+  "icons": [{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},{"src":"apple-touch-icon.png","sizes":"180x180","type":"image/png","purpose":"any"}]
+}
